@@ -47,7 +47,7 @@ sudo chown "$USER:$USER" ~/.kube/config
 chmod 600 ~/.kube/config
 ```
 
-Instalando o helm:
+Instalando o Helm:
 
 ```{bash}
 curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
@@ -65,4 +65,24 @@ helm search repo zabbix-chart-7.4
 kubectl create namespace monitoring
 
 helm install zabbix zabbix-chart-7.4/zabbix-helm-chart --namespace monitoring
+
+```
+
+```{bash}
+helm repo add zabbix-community https://zabbix-community.github.io/helm-zabbix
+helm repo update
+
+kubectl create namespace monitoring
+
+helm install zabbix zabbix-community/helm-zabbix \
+  -n monitoring \
+  --dependency-update \
+  -f values.yaml
+```
+
+## Help
+
+```{bash}
+k3s kubectl get nodes
+sudo systemctl stop k3s
 ```

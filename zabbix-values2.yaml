@@ -1,0 +1,13 @@
+zabbixServer:
+  enabled: true
+
+zabbixWeb:
+  enabled: true
+  service:
+    type: ClusterIP
+
+postgresql:
+  enabled: true  # set false if bringing your own (e.g. Cloud SQL)
+
+zabbixAgent:
+  enabled: true  # DaemonSet, monitors node-level metrics
