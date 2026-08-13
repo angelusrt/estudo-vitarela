@@ -23,12 +23,28 @@ O que vamos usar:
 
 ## Build
 
-Instalando o k3s (kubernetes):
+Instalando o kubectl e o k3s (kubernetes):
 
 ```{bash}
+sudo apt update
+sudo apt install kubectl
+
 curl -sfL https://get.k3s.io | sh - 
 
 sudo k3s kubectl get node 
+
+```
+
+Configurando permissões para o seu usuário:
+
+```{bash}
+mkdir -p ~/.kube
+
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+
+sudo chown "$USER:$USER" ~/.kube/config
+
+chmod 600 ~/.kube/config
 ```
 
 Instalando o helm:
@@ -48,6 +64,5 @@ helm repo update
 helm search repo zabbix-chart-7.4
 kubectl create namespace monitoring
 
-helm install zabbix zabbix-chart-7.4/zabbix-helm-chart \
-  --namespace monitoring
+helm install zabbix zabbix-chart-7.4/zabbix-helm-chart --namespace monitoring
 ```
