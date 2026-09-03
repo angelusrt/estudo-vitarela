@@ -1,0 +1,5 @@
+.html
+.quarto_ipynb
+
+.venv/
+.jupyter_cache/

@@ -9,7 +9,7 @@ from neo4j import GraphDatabase
 KAFKA_BROKER = "kafka:9092"
 TOPIC = "sensor-data"
 
-NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://neo4j:7687")
 NEO4J_AUTH = tuple(os.getenv("NEO4J_AUTH", "neo4j/password").split('/'))
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://mongodb:27017")

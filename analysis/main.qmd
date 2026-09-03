@@ -1,0 +1,134 @@
+---
+title: "Análises de bancos não-convencionais"
+format:
+  html:
+    embed-resources: true
+execute:
+  cache: true
+---
+
+## 1. Estabelecendo a conexão
+
+```{python}
+import os
+import pandas as pd
+from pymongo import MongoClient
+from neo4j import GraphDatabase
+import matplotlib.pyplot as plt
+
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+NEO4J_AUTH = tuple(os.getenv("NEO4J_AUTH", "neo4j/password").split('/'))
+
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+MONGO_DATABASE = os.getenv("MONGO_DATABASE", "sensors")
+MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "readings")
+
+mongo_client = MongoClient(MONGO_URI)
+db = mongo_client[MONGO_DATABASE]
+collection = db[MONGO_COLLECTION]
+
+driver = GraphDatabase.driver(NEO4J_URI, auth=NEO4J_AUTH)
+
+```
+
+---
+
+## 1. Olhando o dado
+
+```{python}
+df = pd.DataFrame(list(collection.find()))
+
+df.head()
+```
+
+## 2. Vendo temperatura média
+
+```{python}
+mean_temp = collection.aggregate([
+    {"$group": {"_id": None, "mean_temperature": {"$avg": "$temperature"}}}
+])
+
+mean_temp = next(mean_temp)["mean_temperature"]
+
+print("Temperatura média:", mean_temp)
+```
+
+## 3. Intervalo de data registrada
+
+```{python}
+result = collection.aggregate([
+    {
+        "$group": {
+            "_id": None,
+            "min_timestamp": {"$min": "$timestamp"},
+            "max_timestamp": {"$max": "$timestamp"}
+        }
+    }
+])
+
+timestamps = next(result)
+
+print("Data inicial:", timestamps["min_timestamp"])
+print("Data final:", timestamps["max_timestamp"])
+```
+
+## 4. Vendo o histórico de temperatura num gráfico
+
+```{python}
+df["timestamp"] = pd.to_datetime(df["timestamp"])
+
+plt.figure(figsize=(12, 5))
+plt.plot(df["timestamp"], df["temperature"])
+
+plt.xlabel("Data")
+plt.ylabel("Temperatura")
+plt.title("Temperatura sobre o tempo")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## 1. 
+
+```{python}
+query = """
+MATCH (n)
+RETURN labels(n) AS type, n
+LIMIT 20;
+"""
+
+with driver.session() as session:
+    result = session.run(query)
+    df = pd.DataFrame([record.data() for record in result])
+
+df.head()
+```
+
+## 2.
+
+```{python}
+query = """
+MATCH (linha:Linha)-[:CONTEM]->(zona:Zona)
+      -[:CONTEM]->(maquina:Maquina)
+      -[:POSSUI]->(sensor:Sensor)
+      -[:GEROU]->(evento:Evento)
+RETURN
+    linha.name AS linha,
+    zona.name AS zona,
+    maquina.name AS maquina,
+    sensor.name AS sensor,
+    sensor.TemplateName AS template,
+    sensor.Severity AS severity,
+    evento.StartTime AS start_time,
+    evento.EndTime AS end_time
+ORDER BY evento.StartTime
+"""
+
+with driver.session() as session:
+    result = session.run(query)
+    df = pd.DataFrame([record.data() for record in result])
+
+df.head()
+```

@@ -1,0 +1,8 @@
+kafka-python
+pymongo
+neo4j
+pandas
+matplotlib
+
+jupyter
+jupyter-cache
